@@ -2,8 +2,8 @@ import { useTranslation } from "../../i18n";
 import { Layers, Pencil, Trash2 } from "lucide-react";
 import { RichTextEditor } from "../../editor/RichTextEditor";
 import type { CanvasItem, NoteCard } from "../../function/canvas-items";
-import { annotationArrowPath } from "../../function/drawing";
-import type { ArrowBend } from "../../function/drawing";
+import { annotationArrowPath, defaultStrokeColor, strokeColors } from "../../function/drawing";
+import type { ArrowBend, StrokeColor } from "../../function/drawing";
 import type { Point } from "../../function/viewport";
 
 interface CanvasItemsLayerProps {
@@ -12,7 +12,7 @@ interface CanvasItemsLayerProps {
   editing: string | null;
   allowDoubleClickEdit: boolean;
   movePreview?: { id: string; position: Point };
-  strokePreview?: readonly Point[];
+  strokePreview?: { points: readonly Point[]; color: StrokeColor };
   arrowPreview?: { points: readonly [Point, Point]; bend: ArrowBend };
   onEdit: (id: string, editing: boolean) => void;
   onRemove: (id: string) => void;
@@ -20,9 +20,11 @@ interface CanvasItemsLayerProps {
   onTextChange: (id: string, text: string) => void;
 }
 
-function Stroke({ points, draft = false }: { points: readonly Point[]; draft?: boolean }) {
-  if (points.length === 1) return <circle cx={points[0].x} cy={points[0].y} r={1.6} />;
-  return <polyline className={draft ? "draft-stroke" : undefined}
+function Stroke({ points, color = defaultStrokeColor, draft = false }: { points: readonly Point[]; color?: StrokeColor; draft?: boolean }) {
+  const ink = strokeColors[color].value;
+  const className = draft ? "draft-stroke" : undefined;
+  if (points.length === 1) return <circle className={className} cx={points[0].x} cy={points[0].y} r={1.6} fill={ink} />;
+  return <polyline className={className} stroke={ink}
     points={points.map(({ x, y }) => `${x},${y}`).join(" ")} />;
 }
 
@@ -77,9 +79,9 @@ export function CanvasItemsLayer({
         if (item.style === "arrow" && item.points[1]) {
           return <path key={item.id} className="canvas-arrow" d={annotationArrowPath(item.points[0], item.points[1], item.bend)} />;
         }
-        return <Stroke key={item.id} points={item.points} />;
+        return <Stroke key={item.id} points={item.points} color={item.color} />;
       })}
-      {strokePreview && <Stroke points={strokePreview} draft />}
+      {strokePreview && <Stroke {...strokePreview} draft />}
       {arrowPreview && <path className="canvas-arrow draft-arrow" d={annotationArrowPath(...arrowPreview.points, arrowPreview.bend)} />}
     </svg>
   </>;

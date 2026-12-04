@@ -1,5 +1,5 @@
 import type { Note } from "../documents";
-import type { ArrowBend, StrokePath } from "../drawing";
+import type { ArrowBend, StrokeColor, StrokePath } from "../drawing";
 import type { Point } from "../viewport";
 
 type NoteSnapshot = Pick<Note, "title" | "content">;
@@ -21,6 +21,7 @@ export interface CanvasStroke {
   id: string;
   kind: "stroke";
   points: StrokePath;
+  color?: StrokeColor;
   style?: "arrow";
   bend?: ArrowBend;
 }
@@ -48,9 +49,9 @@ export function addStroke(
   items: readonly CanvasItem[],
   id: string,
   points: StrokePath,
-  annotation?: { style: "arrow"; bend?: ArrowBend },
+  options?: { color: StrokeColor } | { style: "arrow"; bend?: ArrowBend },
 ): CanvasItem[] {
-  return [...items, { id, kind: "stroke", points, ...annotation }];
+  return [...items, { id, kind: "stroke", points, ...options }];
 }
 
 export function moveCanvasItem(

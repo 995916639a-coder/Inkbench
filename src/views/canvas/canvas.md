@@ -2,7 +2,9 @@
 
 ## 怎么用
 
-在侧栏打开或新建画布。选「文本」后点击画布放置文本框。选「添加笔记」并挑一篇笔记，再点击画布放置独立副本。双击对象或用编辑按钮修改内容，拖动顶部可移动对象。「画笔」用于手绘，「撤销最近一笔」用于移除最后一笔。选择平移工具或按住鼠标中键拖动画布，滚轮用于缩放。
+在侧栏打开或新建画布。选「文本」后点击画布放置文本框。选「添加笔记」并挑一篇笔记，再点击画布放置独立副本。双击对象或用编辑按钮修改内容，拖动顶部可移动对象。选择平移工具或按住鼠标中键拖动画布，滚轮用于缩放。
+
+选「画笔」（B）或「校正画笔」（S），在工具栏上方点选颜色。校正画笔适合一笔一笔画坐标轴和手写标注。需要固定直线角度时，按住 Shift 拖动。「撤销最近一笔」移除最后一笔。
 
 选「添加笔记 → 导入 Markdown 到画布」并点击画布放置卡片，也可以直接把 `.md` 或 `.markdown` 文件拖到画布。双击卡片可继续编辑。
 
@@ -34,13 +36,15 @@
 
 ## 代码怎么走
 
-画布页面根据当前工具处理用户输入。放置已有笔记时，调用 `copyDocumentContent()` 取得副本。导入文件时，调用 `importMarkdownFile()` 取得可编辑正文。两者都用 `screenToCanvas()` 换算位置，由 `addNoteCard()` 放到画布。完成手绘时，调用 `finishStroke()` 整理轨迹，再调用 `addStroke()` 提交笔迹。每次变更通过 `onChange` 把更新后的画布交给工作台。
+画布页面根据当前工具处理用户输入。放置已有笔记时，调用 `copyDocumentContent()` 取得副本。导入文件时，调用 `importMarkdownFile()` 取得可编辑正文。两者都用 `screenToCanvas()` 换算位置，由 `addNoteCard()` 放到画布。
+
+`useCanvasGestures` 在落笔时记住颜色，校正画笔用 `correctStroke()` 处理预览和提交坐标。收笔时，`CanvasView` 调用 `finishStroke()` 整理轨迹，再用 `addStroke()` 保存轨迹和颜色。每次变更通过 `onChange` 把更新后的画布交给工作台。
 
 | 文件或入口 | 调用方 | 输入与效果 |
 | --- | --- | --- |
 | `CanvasView`，`CanvasView.tsx` | `App` | 接收 `canvas`、`notes`、`onChange` 和可选的 `revealNode`，展示并更新画布。 |
-| `CanvasToolbar`，`CanvasToolbar.tsx` | `CanvasView` | 显示工具、两种箭头方向和可选笔记，通过回调报告选择和操作。 |
-| `CanvasItemsLayer`，`CanvasItemsLayer.tsx` | `CanvasView` | 显示卡片、文本框和笔迹，预览并显示画笔画出的弧线箭头。 |
+| `CanvasToolbar`，`CanvasToolbar.tsx` | `CanvasView` | 显示工具、画笔色板、两种箭头方向和可选笔记，通过回调报告选择和操作。 |
+| `CanvasItemsLayer`，`CanvasItemsLayer.tsx` | `CanvasView` | 显示卡片、文本框和彩色笔迹，也负责画笔和弧线箭头的预览。 |
 | `useCanvasGestures()`，`useCanvasGestures.ts` | `CanvasView` | 管理按下、移动、放开和取消期间的预览，完成后把坐标、尺寸、视口或笔迹交回画布。 |
 | `useMindMapHistory()`，`useMindMapHistory.ts` | `CanvasView` | 记录当前打开画布的导图操作，返回可撤销或重做的数据。连续输入会合并记录。 |
 | `MindMapLayer`，`MindMapLayer.tsx` | `CanvasView` | 接收节点、连线及层级，显示由粗到细的曲线，通过回调报告改字和调整大小。 |
@@ -56,4 +60,5 @@
 | `fitViewport()`，`function/viewport/viewport.ts` | `CanvasView` | 根据目标节点范围调整缩放和位置。 |
 | `addNoteCard()` 等对象操作，`function/canvas-items/canvasItems.ts` | `CanvasView` | 管理画布对象和笔迹，返回更新后的对象列表。 |
 | `finishStroke()`，`function/drawing/drawing.ts` | `CanvasView` | 根据坐标序列生成一笔可提交的轨迹。 |
+| `correctStroke()`，`function/drawing/correctStroke.ts` | `useCanvasGestures` | 根据坐标、缩放比例和 Shift 状态返回校正轨迹。 |
 | `RichTextEditor`，`editor/RichTextEditor.tsx` | `CanvasView` | 接收笔记卡片的正文，报告更新后的正文。 |

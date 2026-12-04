@@ -30,10 +30,10 @@
 
 ## 快速开始
 
-在 Ubuntu 或 Debian 的 x86_64 电脑上，从 GitHub Releases 的 Assets 下载 `inkbench_1.2.1_amd64.deb`，然后在安装包所在目录运行以下命令。安装完成后，从系统应用菜单打开 Inkbench。[下载安装包](https://github.com/995916639a-coder/Inkbench/releases/latest)
+在 Ubuntu 或 Debian 的 x86_64 电脑上，从 GitHub Releases 的 Assets 下载 `inkbench_1.2.2_amd64.deb`，然后在安装包所在目录运行以下命令。安装完成后，从系统应用菜单打开 Inkbench。[下载安装包](https://github.com/995916639a-coder/Inkbench/releases/latest)
 
 ```sh
-sudo apt install ./inkbench_1.2.1_amd64.deb
+sudo apt install ./inkbench_1.2.2_amd64.deb
 ```
 
 ### 开始记笔记
@@ -49,6 +49,11 @@ sudo apt install ./inkbench_1.2.1_amd64.deb
 在「设置 → 界面语言」可以选择简体中文或 English。
 
 在侧栏的条目菜单里选择「重命名」。输入后点击输入框外或按 Enter 保存，按 Esc 取消。
+
+### 在画布上绘制
+
+- 选「画笔」（B）或「校正画笔」（S），在底部工具栏上方点选颜色，再拖动绘制。
+- 用「校正画笔」画坐标轴或手写标注。按住 Shift 拖动，可沿水平、垂直或斜向 45° 画直线。
 
 ### 导入 Markdown
 
