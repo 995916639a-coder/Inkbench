@@ -18,5 +18,6 @@ createRoot(root).render(
     toggleMaximized={bridge?.toggleMaximized}
     windowZoom={bridge?.zoom}
     translation={bridge?.translation}
+    updates={bridge?.updates}
   />,
 );
