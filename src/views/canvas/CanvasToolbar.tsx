@@ -1,13 +1,13 @@
-import { ArrowLeft, ArrowUpRight, BookOpen, Circle, Download, FileUp, Focus, Hand, Languages, Link2, List, Minus, MousePointer2, Network, PenLine, Plus, RectangleHorizontal, Redo2, Rows3, Type, Undo2 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, BookOpen, Check, Circle, Download, FileUp, Focus, Hand, Languages, Link2, List, Minus, MousePointer2, Network, PenLine, PencilRuler, Plus, RectangleHorizontal, Redo2, Rows3, Type, Undo2 } from "lucide-react";
 import { useTranslation } from "../../i18n";
 import type { ContentLanguage } from "../../function/mind-map-translation";
 import type { Note } from "../../function/documents";
-import { annotationArrowPath } from "../../function/drawing";
-import type { ArrowBend } from "../../function/drawing";
+import { annotationArrowPath, isStrokeColor, strokeColors, strokeWidths } from "../../function/drawing";
+import type { ArrowBend, StrokeColor, StrokeWidth } from "../../function/drawing";
 import type { MindMapShape } from "../../function/mind-map";
 import { minimumCanvasScale } from "../../function/viewport";
 
-export type CanvasTool = "select" | "hand" | "text" | "pen" | "arrow" | MindMapShape | "connect";
+export type CanvasTool = "select" | "hand" | "text" | "pen" | "corrected-pen" | "arrow" | MindMapShape | "connect";
 export const mindMapDragType = "application/x-inkbench-mind-map-shape";
 export type CanvasMenu = "notes" | "mind-map" | "map-notes" | null;
 
@@ -23,6 +23,10 @@ interface CanvasToolbarProps {
   canRedoMap: boolean;
   arrowBend: ArrowBend;
   onArrowBend: (bend: ArrowBend) => void;
+  strokeColor: StrokeColor;
+  onStrokeColor: (color: StrokeColor) => void;
+  strokeWidth: StrokeWidth;
+  onStrokeWidth: (width: StrokeWidth) => void;
   onChooseTool: (tool: CanvasTool) => void;
   onMenuChange: (menu: CanvasMenu) => void;
   onChooseNote: (note: Note) => void;
@@ -46,6 +50,7 @@ const tools = [
   { id: "hand", label: "平移", shortcut: "H", icon: Hand },
   { id: "text", label: "文本", shortcut: "T", icon: Type },
   { id: "pen", label: "画笔", shortcut: "B", icon: PenLine },
+  { id: "corrected-pen", label: "校正画笔", shortcut: "S", icon: PencilRuler },
   { id: "arrow", label: "箭头标注", shortcut: "A", icon: ArrowUpRight },
 ] as const;
 
@@ -59,6 +64,8 @@ const arrowBends = [
   { bend: "right", label: "向右弯" },
 ] as const;
 
+const palette = Object.keys(strokeColors).filter(isStrokeColor);
+
 function NoteOptions({ notes, onChoose }: { notes: readonly Note[]; onChoose: (note: Note) => void }) {
   const { t } = useTranslation();
   return notes.map((note) => (
@@ -70,6 +77,7 @@ function NoteOptions({ notes, onChoose }: { notes: readonly Note[]; onChoose: (n
 
 export function CanvasToolbar({
   tool, scale, notes, menu, canUndo, hasMindMap, canArrangeMindMap, undoMapLabel, canRedoMap, arrowBend, onArrowBend,
+  strokeColor, onStrokeColor, strokeWidth, onStrokeWidth,
   onChooseTool, onMenuChange, onChooseNote,
   onImportMarkdown, onImportMindMap, onGenerateFromNote, onFitMindMap, onShowMindMapOutline, onExportMindMap, onArrangeMindMap,
   onUndoMap, onRedoMap, onUndo, onZoom, onTranslateMindMap, mapTranslationLanguage,
@@ -82,7 +90,25 @@ export function CanvasToolbar({
         title={`${t(label)}（${shortcut}）`} aria-label={t(label)} aria-pressed={tool === id} onClick={() => onChooseTool(id)}>
         <Icon size={18} strokeWidth={1.8} />
       </button>)}
-      {tool === "arrow" && menu === null && <div className="canvas-arrow-options" role="group" aria-label={t("箭头弧线方向")}>
+      {(tool === "pen" || tool === "corrected-pen") && menu === null && <div className="canvas-tool-options canvas-pen-options">
+        <label className="canvas-pen-width">
+          <span>{t("画笔粗细")}</span>
+          <input type="range" min={0} max={strokeWidths.length - 1} step={1}
+            value={strokeWidths.indexOf(strokeWidth)} aria-valuetext={`${strokeWidth} px`}
+            onChange={(event) => onStrokeWidth(strokeWidths[event.currentTarget.valueAsNumber])} />
+          <span aria-hidden="true">{strokeWidth} px</span>
+        </label>
+        <div className="canvas-stroke-palette" role="group" aria-label={t("画笔颜色")}>
+          {palette.map((color) => <button key={color} type="button" className="canvas-color-swatch"
+            title={t(strokeColors[color].label)} aria-label={t(strokeColors[color].label)}
+            aria-pressed={strokeColor === color} onClick={() => onStrokeColor(color)}>
+            <span style={{ backgroundColor: strokeColors[color].value }}>
+              {strokeColor === color && <Check size={12} strokeWidth={2.5} aria-hidden="true" />}
+            </span>
+          </button>)}
+        </div>
+      </div>}
+      {tool === "arrow" && menu === null && <div className="canvas-tool-options canvas-arrow-options" role="group" aria-label={t("箭头弧线方向")}>
         {arrowBends.map(({ bend, label }) => <button className="canvas-tool" key={bend} type="button"
           aria-pressed={arrowBend === bend} onClick={() => onArrowBend(bend)}>
           <svg width="29" height="14" viewBox="0 0 54 26" aria-hidden="true">
@@ -93,7 +119,7 @@ export function CanvasToolbar({
       </div>}
       <span className="canvas-tool-divider" />
       <div className="canvas-note-picker">
-        <button type="button" className="canvas-tool note-picker-toggle" aria-expanded={menu === "notes"}
+        <button type="button" className="canvas-tool note-picker-toggle" aria-label={t("添加笔记")} title={t("添加笔记")} aria-expanded={menu === "notes"}
           onClick={() => onMenuChange(menu === "notes" ? null : "notes")}><BookOpen size={17} strokeWidth={1.8} /><span>{t("添加笔记")}</span></button>
         {menu === "notes" && <div className="note-picker-menu" aria-label={t("选择笔记")}>
           <button type="button" onClick={onImportMarkdown}><FileUp size={15} /><span>{t("导入 Markdown 到画布")}</span></button>
