@@ -21,4 +21,6 @@ GitHub Actions 在 Linux 上检查推送和 Pull Request。合并到 `main` 后�
 
 发布版本取自 `package.json`，标签指向产出安装包的提交，说明取自 `update.md` 的同版本小节。以后发布新版本时一并更新版本号和对应公告。同一版本的后续合并继续生成 Artifacts，已有 Release 的安装包保留。
 
+应用内更新读取公开仓库的最新稳定 Release 和 GitHub 为资产生成的 SHA-256。保持稳定版本标签为 `vX.Y.Z`，并附上 `inkbench_X.Y.Z_amd64.deb`。现有发布流程即可提供这些内容。1.3.0 是首个带更新入口的版本，升级验证可在隔离环境中从它安装更高版本，确认工作区原文件和升级前备份都能读取。
+
 本机也可以运行 `npm run package:linux`，在 `release/` 生成 `.deb`。安装后检查窗口启动时最大化、可按 F11 还原窗口，并确认重启后工作区可恢复。

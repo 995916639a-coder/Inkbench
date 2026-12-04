@@ -30,11 +30,15 @@
 
 ## 快速开始
 
-在 Ubuntu 或 Debian 的 x86_64 电脑上，从 GitHub Releases 的 Assets 下载 `inkbench_1.2.3_amd64.deb`，然后在安装包所在目录运行以下命令。安装完成后，从系统应用菜单打开 Inkbench。[下载安装包](https://github.com/995916639a-coder/Inkbench/releases/latest)
+在 Ubuntu 或 Debian 的 x86_64 电脑上，从 GitHub Releases 的 Assets 下载 `inkbench_1.3.0_amd64.deb`，然后在安装包所在目录运行以下命令。安装完成后，从系统应用菜单打开 Inkbench。[下载安装包](https://github.com/995916639a-coder/Inkbench/releases/latest)
 
 ```sh
-sudo apt install ./inkbench_1.2.3_amd64.deb
+sudo apt install ./inkbench_1.3.0_amd64.deb
 ```
+
+### 应用内更新
+
+从 1.3.0 起，点击侧栏左下角「更新公告」检查 GitHub 上的最新稳定版。有新版本时，选「更新到」并确认。系统可能请求管理员授权，安装完成后会重启，笔记和画布会从原工作区恢复。较早的版本可先按上面的命令原地升级到 1.3.0。
 
 ### 开始记笔记
 

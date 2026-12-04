@@ -6,6 +6,7 @@ import type { Workspace } from "../src/workspace/workspace";
 import { getZoomPercent, registerWindowShortcuts, setZoomPercent, toggleMaximized } from "./window";
 import { createWorkspaceStore } from "./workspaceStore";
 import { createTranslationService } from "./translationService";
+import { createAppUpdates } from "./appUpdates";
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -18,7 +19,40 @@ function getSenderWindow(event: IpcMainInvokeEvent): BrowserWindow {
 }
 
 async function start(): Promise<void> {
-  const store = createWorkspaceStore(join(app.getPath("userData"), "workspace.json"));
+  const userData = app.getPath("userData");
+  const store = createWorkspaceStore(join(userData, "workspace.json"));
+  const architecture = process.platform === "linux" && process.arch === "x64" ? "amd64" : null;
+  const helper = architecture && app.isPackaged && process.execPath === "/opt/Inkbench/inkbench"
+    ? join(process.resourcesPath, "install-update.sh") : null;
+  const updates = createAppUpdates(app.getVersion(), architecture, helper, async () => {
+    await store.flush();
+    const workspace = await store.loadWorkspace();
+    if (workspace) await createWorkspaceStore(join(userData, "workspace.before-update.json")).saveWorkspace(workspace);
+  });
+  let restartAfterUpdate = false;
+  ipcMain.handle(desktopChannels.checkForUpdate, (event, refresh: unknown) => {
+    getSenderWindow(event);
+    return updates.check(refresh === true);
+  });
+  ipcMain.handle(desktopChannels.cancelUpdateDownload, (event) => {
+    getSenderWindow(event);
+    updates.cancelDownload();
+  });
+  ipcMain.handle(desktopChannels.installUpdate, async (event, version: unknown) => {
+    const window = getSenderWindow(event);
+    if (restartAfterUpdate) {
+      window.close();
+      return "installed";
+    }
+    const result = await updates.install(version, (progress) => {
+      if (!window.isDestroyed()) window.webContents.send(desktopChannels.updateProgress, progress);
+    });
+    if (result === "installed") {
+      restartAfterUpdate = true;
+      window.close();
+    }
+    return result;
+  });
   const models = join(app.isPackaged ? process.resourcesPath : app.getAppPath(), "translation-models");
   const translation = createTranslationService(join(__dirname, "translationWorker.cjs"), models);
   ipcMain.handle(desktopChannels.translate, (event, direction: unknown, segments: unknown) => {
@@ -75,7 +109,7 @@ async function start(): Promise<void> {
   window.on("close", (event) => {
     if (readyToClose) return;
     event.preventDefault();
-    if (closing) return;
+    if (closing || updates.busy) return;
     closing = true;
     void closeAfterSave();
   });
@@ -104,6 +138,7 @@ async function start(): Promise<void> {
       }
     }
     readyToClose = true;
+    if (restartAfterUpdate) app.relaunch();
     if (!window.isDestroyed()) window.close();
   }
 }

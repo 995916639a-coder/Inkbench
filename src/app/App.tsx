@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, ChevronRight, CircleAlert, LayoutGrid, Maximize, NotebookText, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { duplicateCanvas } from "../function/canvas-duplicate";
+import type { AppUpdates } from "../function/app-update";
 import { createNote } from "../function/documents";
 import { importMarkdownFile } from "../function/markdown-import";
 import type { MindMap } from "../function/mind-map";
@@ -24,6 +25,7 @@ export interface AppProps {
   toggleMaximized?: () => Promise<void>;
   windowZoom?: WindowZoom;
   translation?: DesktopTranslation;
+  updates?: AppUpdates;
 }
 
 type SaveStatus = "saved" | "saving" | "failed";
@@ -32,7 +34,7 @@ interface TranslationRequest {
   replaceMap: (map: MindMap, direction: TranslationDirection) => boolean;
 }
 
-export function App({ storage, isPreview = false, toggleMaximized, windowZoom, translation }: AppProps) {
+export function App({ storage, isPreview = false, toggleMaximized, windowZoom, translation, updates }: AppProps) {
   const { t } = useTranslation();
   const current = useRef<Workspace | null>(null);
   const saveNumber = useRef(0);
@@ -248,7 +250,7 @@ export function App({ storage, isPreview = false, toggleMaximized, windowZoom, t
           setCanvasNode(nodeId ? { canvasId: entry.id, nodeId } : null);
           update((previous) => ({ ...previous, activeEntry: entry }));
         }} />}
-      {sidebarDialog === "updates" && <UpdatesDialog onClose={() => setSidebarDialog(null)} />}
+      {sidebarDialog === "updates" && <UpdatesDialog updates={updates} onClose={() => setSidebarDialog(null)} />}
       {sidebarDialog === "settings" && <SettingsDialog zoom={windowZoom} onClose={() => setSidebarDialog(null)} />}
       {translationSource && translation && <TranslationDialog map={translationSource.map} engine={translation}
         onApply={applyTranslation} onClose={() => setTranslationSource(null)} />}
