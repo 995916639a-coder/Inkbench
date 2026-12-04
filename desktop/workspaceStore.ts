@@ -1,7 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { mindMapTones } from "../src/function/mind-map";
-import { isStrokeColor } from "../src/function/drawing";
+import { isStrokeColor, isStrokeWidth } from "../src/function/drawing";
 import type { Workspace, WorkspaceStorage } from "../src/workspace/workspace";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -48,7 +48,10 @@ function isCanvasItem(value: unknown): boolean {
   if (!isRecord(value) || typeof value.id !== "string") return false;
   if (value.kind === "stroke") {
     if (!Array.isArray(value.points) || !value.points.length || !value.points.every(isPoint)) return false;
-    if (value.style === undefined) return value.bend === undefined && (value.color === undefined || isStrokeColor(value.color));
+    if (value.style === undefined) {
+      return value.bend === undefined && (value.color === undefined || isStrokeColor(value.color))
+        && (value.width === undefined || isStrokeWidth(value.width));
+    }
     return value.style === "arrow" && value.points.length === 2
       && (value.bend === undefined || value.bend === "left" || value.bend === "right");
   }

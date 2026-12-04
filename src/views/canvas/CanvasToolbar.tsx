@@ -2,8 +2,8 @@ import { ArrowLeft, ArrowUpRight, BookOpen, Check, Circle, Download, FileUp, Foc
 import { useTranslation } from "../../i18n";
 import type { ContentLanguage } from "../../function/mind-map-translation";
 import type { Note } from "../../function/documents";
-import { annotationArrowPath, isStrokeColor, strokeColors } from "../../function/drawing";
-import type { ArrowBend, StrokeColor } from "../../function/drawing";
+import { annotationArrowPath, isStrokeColor, strokeColors, strokeWidths } from "../../function/drawing";
+import type { ArrowBend, StrokeColor, StrokeWidth } from "../../function/drawing";
 import type { MindMapShape } from "../../function/mind-map";
 import { minimumCanvasScale } from "../../function/viewport";
 
@@ -25,6 +25,8 @@ interface CanvasToolbarProps {
   onArrowBend: (bend: ArrowBend) => void;
   strokeColor: StrokeColor;
   onStrokeColor: (color: StrokeColor) => void;
+  strokeWidth: StrokeWidth;
+  onStrokeWidth: (width: StrokeWidth) => void;
   onChooseTool: (tool: CanvasTool) => void;
   onMenuChange: (menu: CanvasMenu) => void;
   onChooseNote: (note: Note) => void;
@@ -74,7 +76,8 @@ function NoteOptions({ notes, onChoose }: { notes: readonly Note[]; onChoose: (n
 }
 
 export function CanvasToolbar({
-  tool, scale, notes, menu, canUndo, hasMindMap, canArrangeMindMap, undoMapLabel, canRedoMap, arrowBend, onArrowBend, strokeColor, onStrokeColor,
+  tool, scale, notes, menu, canUndo, hasMindMap, canArrangeMindMap, undoMapLabel, canRedoMap, arrowBend, onArrowBend,
+  strokeColor, onStrokeColor, strokeWidth, onStrokeWidth,
   onChooseTool, onMenuChange, onChooseNote,
   onImportMarkdown, onImportMindMap, onGenerateFromNote, onFitMindMap, onShowMindMapOutline, onExportMindMap, onArrangeMindMap,
   onUndoMap, onRedoMap, onUndo, onZoom, onTranslateMindMap, mapTranslationLanguage,
@@ -87,15 +90,23 @@ export function CanvasToolbar({
         title={`${t(label)}（${shortcut}）`} aria-label={t(label)} aria-pressed={tool === id} onClick={() => onChooseTool(id)}>
         <Icon size={18} strokeWidth={1.8} />
       </button>)}
-      {(tool === "pen" || tool === "corrected-pen") && menu === null && <div className="canvas-tool-options canvas-stroke-palette"
-        role="group" aria-label={t("画笔颜色")}>
-        {palette.map((color) => <button key={color} type="button" className="canvas-color-swatch"
-          title={t(strokeColors[color].label)} aria-label={t(strokeColors[color].label)}
-          aria-pressed={strokeColor === color} onClick={() => onStrokeColor(color)}>
-          <span style={{ backgroundColor: strokeColors[color].value }}>
-            {strokeColor === color && <Check size={12} strokeWidth={2.5} aria-hidden="true" />}
-          </span>
-        </button>)}
+      {(tool === "pen" || tool === "corrected-pen") && menu === null && <div className="canvas-tool-options canvas-pen-options">
+        <label className="canvas-pen-width">
+          <span>{t("画笔粗细")}</span>
+          <input type="range" min={0} max={strokeWidths.length - 1} step={1}
+            value={strokeWidths.indexOf(strokeWidth)} aria-valuetext={`${strokeWidth} px`}
+            onChange={(event) => onStrokeWidth(strokeWidths[event.currentTarget.valueAsNumber])} />
+          <span aria-hidden="true">{strokeWidth} px</span>
+        </label>
+        <div className="canvas-stroke-palette" role="group" aria-label={t("画笔颜色")}>
+          {palette.map((color) => <button key={color} type="button" className="canvas-color-swatch"
+            title={t(strokeColors[color].label)} aria-label={t(strokeColors[color].label)}
+            aria-pressed={strokeColor === color} onClick={() => onStrokeColor(color)}>
+            <span style={{ backgroundColor: strokeColors[color].value }}>
+              {strokeColor === color && <Check size={12} strokeWidth={2.5} aria-hidden="true" />}
+            </span>
+          </button>)}
+        </div>
       </div>}
       {tool === "arrow" && menu === null && <div className="canvas-tool-options canvas-arrow-options" role="group" aria-label={t("箭头弧线方向")}>
         {arrowBends.map(({ bend, label }) => <button className="canvas-tool" key={bend} type="button"

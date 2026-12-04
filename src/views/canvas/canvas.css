@@ -62,8 +62,8 @@
   z-index: 3;
   pointer-events: none;
 }
-.canvas-strokes :is(polyline, .canvas-arrow) { fill: none; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
-.canvas-strokes .canvas-arrow { stroke: #507b63; }
+.canvas-strokes :is(polyline, .canvas-arrow) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.canvas-strokes .canvas-arrow { stroke: #507b63; stroke-width: 2.8; }
 .canvas-strokes .draft-arrow { opacity: .7; }
 .canvas-object {
   position: absolute;
@@ -213,9 +213,27 @@
   background: var(--paper);
   box-shadow: var(--popover-shadow);
 }
-.canvas-stroke-palette {
+.canvas-pen-options {
   width: max-content;
   max-width: calc(100cqw - 16px);
+  flex-direction: column;
+}
+.canvas-pen-width {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 6ch;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  border-bottom: 1px solid var(--border);
+  padding: 1px 5px 3px;
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.canvas-pen-width input { width: 100%; min-width: 0; margin: 0; accent-color: var(--green); cursor: pointer; }
+.canvas-pen-width span:last-child { font: 10px var(--mono); text-align: right; }
+.canvas-stroke-palette {
+  display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 2px;

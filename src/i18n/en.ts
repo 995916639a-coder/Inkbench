@@ -115,6 +115,7 @@ export const english = {
   "文本": "Text",
   "画笔": "Pen",
   "校正画笔": "Corrected pen",
+  "画笔粗细": "Pen width",
   "画笔颜色": "Pen color",
   "墨黑": "Ink black",
   "深蓝": "Deep blue",

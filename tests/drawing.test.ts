@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { createWorkspaceStore } from "../desktop/workspaceStore";
 import { addStroke } from "../src/function/canvas-items";
-import { correctStroke } from "../src/function/drawing";
+import { correctStroke, defaultStrokeWidth, strokeWidths } from "../src/function/drawing";
 import { createCanvas } from "../src/workspace/workspace";
 
 test("corrected pen straightens and snaps near-axis strokes at different zoom levels", () => {
@@ -34,7 +34,12 @@ test("Shift locks corrected strokes to a 45 degree increment", () => {
   assert(Math.abs(path[1].x - path[1].y) < 1e-9);
 });
 
-test("colored, legacy and arrow strokes share the same saved workspace", async () => {
+test("the previous pen width is the middle preset", () => {
+  assert.equal(defaultStrokeWidth, 2.8);
+  assert.equal(strokeWidths.indexOf(defaultStrokeWidth), (strokeWidths.length - 1) / 2);
+});
+
+test("strokes with and without custom widths share the same saved workspace", async () => {
   const directory = await mkdtemp(join(tmpdir(), "inkbench-stroke-color-"));
   try {
     const store = createWorkspaceStore(join(directory, "workspace.json"));
@@ -43,11 +48,13 @@ test("colored, legacy and arrow strokes share the same saved workspace", async (
     const last = { x: 3, y: 4 };
     const legacy = addStroke([], "legacy-stroke", [first]);
     const colored = addStroke(legacy, "colored-stroke", [first, last], { color: "red" });
-    canvas.items = addStroke(colored, "arrow", [first, last], { style: "arrow", bend: "left" });
+    const thick = addStroke(colored, "thick-stroke", [first, last], { color: "blue", width: 7 });
+    canvas.items = addStroke(thick, "arrow", [first, last], { style: "arrow", bend: "left" });
     const workspace = { version: 1 as const, notes: [], canvases: [canvas], activeEntry: null };
     await store.saveWorkspace(workspace);
     assert.deepEqual(await store.loadWorkspace(), workspace);
     assert.equal(Object.hasOwn(canvas.items[0], "color"), false);
+    assert.equal(Object.hasOwn(canvas.items[1], "width"), false);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }

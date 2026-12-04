@@ -9,14 +9,14 @@ import type { CanvasViewport, Point } from "../../function/viewport";
 
 type GestureTarget =
   | { kind: "pan" }
-  | { kind: "draw"; color: StrokeColor; corrected: boolean }
+  | { kind: "draw"; color: StrokeColor; width: number; corrected: boolean }
   | { kind: "arrow"; bend: ArrowBend }
   | { kind: "move"; id: string; target: "object" | "node"; position: Point }
   | { kind: "resize"; id: string; size: MindMapSize };
 
 type GestureChange =
   | { kind: "pan"; viewport: CanvasViewport }
-  | { kind: "draw"; points: readonly Point[]; color: StrokeColor }
+  | { kind: "draw"; points: readonly Point[]; color: StrokeColor; width: number }
   | { kind: "arrow"; points: readonly [Point, Point]; bend: ArrowBend }
   | { kind: "move"; id: string; target: "object" | "node"; position: Point }
   | { kind: "resize"; id: string; size: MindMapSize };
@@ -45,7 +45,8 @@ function changeAt(gesture: ActiveGesture, point: Point, lockAngle = false): Gest
   if (target.kind === "pan") return { kind: "pan", viewport: panViewport(viewport, delta) };
   if (target.kind === "draw") {
     const raw = [...gesture.points, screenToCanvas(point, viewport)];
-    return { kind: "draw", points: target.corrected ? correctStroke(raw, viewport.scale, lockAngle) ?? raw : raw, color: target.color };
+    const points = target.corrected ? correctStroke(raw, viewport.scale, lockAngle) ?? raw : raw;
+    return { kind: "draw", points, color: target.color, width: target.width };
   }
   if (target.kind === "arrow") {
     return { ...target, points: [screenToCanvas(start, viewport), screenToCanvas(point, viewport)] };
@@ -77,7 +78,7 @@ export function useCanvasGestures(viewport: CanvasViewport, onCommit: (change: G
       surface.focus({ preventScroll: true });
       surface.setPointerCapture(event.pointerId);
     }
-    if (target.kind === "draw") setDraft({ kind: "draw", points: [...points], color: target.color });
+    if (target.kind === "draw") setDraft({ kind: "draw", points: [...points], color: target.color, width: target.width });
     else if (target.kind === "pan") setDraft({ kind: "pan", viewport });
   }
 

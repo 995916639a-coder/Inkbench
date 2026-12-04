@@ -22,6 +22,7 @@ export interface CanvasStroke {
   kind: "stroke";
   points: StrokePath;
   color?: StrokeColor;
+  width?: number;
   style?: "arrow";
   bend?: ArrowBend;
 }
@@ -49,7 +50,7 @@ export function addStroke(
   items: readonly CanvasItem[],
   id: string,
   points: StrokePath,
-  options?: { color: StrokeColor } | { style: "arrow"; bend?: ArrowBend },
+  options?: { color: StrokeColor; width?: number } | { style: "arrow"; bend?: ArrowBend },
 ): CanvasItem[] {
   return [...items, { id, kind: "stroke", points, ...options }];
 }
